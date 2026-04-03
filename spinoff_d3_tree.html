@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WS AI Korea 분사 체크리스트 트리</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f4f0;
+    color: #1a1a18;
+    padding: 20px 16px 40px;
+    min-height: 100vh;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a18; color: #e8e6dc; }
+    #tree-container { background: #242422 !important; border-color: rgba(255,255,255,0.1) !important; }
+    #tip { background: #242422 !important; border-color: rgba(255,255,255,0.2) !important; color: #e8e6dc !important; }
+  }
+  h1 { font-size: 15px; font-weight: 500; margin-bottom: 6px; color: inherit; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    font-size: 11px; color: #5f5e5a;
+    margin-bottom: 10px; align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .ld { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+  .ld-fork { width: 10px; height: 10px; background: #EF9F27; transform: rotate(45deg); border-radius: 1px; display: inline-block; flex-shrink: 0; }
+  .hint { font-size: 11px; color: #888780; margin-bottom: 10px; }
+  #tip {
+    position: fixed;
+    background: #ffffff;
+    border: 0.5px solid rgba(0,0,0,0.18);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #1a1a18;
+    pointer-events: none;
+    opacity: 0;
+    max-width: 240px;
+    line-height: 1.5;
+    z-index: 100;
+    transition: opacity .1s;
+  }
+  #tree-container {
+    width: 100%;
+    height: 720px;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    background: #f9f8f4;
+  }
+</style>
+</head>
+<body>
+
+<h1>WS AI Korea 분사 체크리스트 트리</h1>
+<div class="hint">노드 클릭 → 접기/펼치기 &nbsp;|&nbsp; 드래그 → 이동 &nbsp;|&nbsp; 스크롤 → 줌 &nbsp;|&nbsp; 마우스 호버 → 상세 설명</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="ld" style="background:#7F77DD"></div>IP</div>
+  <div class="legend-item"><div class="ld" style="background:#1D9E75"></div>법인 설립</div>
+  <div class="legend-item"><div class="ld" style="background:#BA7517"></div>기존 서비스</div>
+  <div class="legend-item"><div class="ld" style="background:#D85A30"></div>인력/HR</div>
+  <div class="legend-item"><div class="ld" style="background:#378ADD"></div>자산</div>
+  <div class="legend-item"><div class="ld" style="background:#E24B4A"></div>법률/규제</div>
+  <div class="legend-item"><div class="ld" style="background:#639922"></div>세무</div>
+  <div class="legend-item"><div class="ld" style="background:#888780"></div>IT/계약</div>
+  <div class="legend-item"><div class="ld-fork"></div>◆ 분기점</div>
+  <div class="legend-item"><div class="ld" style="background:#D85A30;border-radius:50%;"></div>⚡ 채용 파생</div>
+</div>
+
+<div id="tip"></div>
+<div id="tree-container"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+const data = {
+  name:"WS AI Korea 분사", type:"root",
+  children:[
+    { name:"PHASE 1\n결정 및 설계", type:"phase",
+      children:[
+        { name:"IP", type:"group", color:"#7F77DD",
+          children:[
+            { name:"① IP 귀속 전수조사", type:"task", color:"#7F77DD", desc:"모델·코드·방법론·데이터 파이프라인 항목별 소유자 확인 / MAGI KR ↔ WS 계약 IP 조항 검토" },
+            { name:"② 산출물 처리 방식 확정", type:"task", color:"#7F77DD", desc:"MAGI KR ↔ WS Inc 기존 산출물 양도 또는 사용 조건 명확화 / 계약서 반영" },
+            { name:"③ 데이터 벤더 계약 방향", type:"task", color:"#7F77DD", desc:"Bloomberg·Refinitiv·FactSet 승계 가능 여부 / WSAIK 기준 사용 범위·계열사 공유 제한 확인" },
+          ]
+        },
+        { name:"법인 설립", type:"group", color:"#1D9E75",
+          children:[
+            { name:"① 법인 설립 준비", type:"task", color:"#1D9E75", desc:"법인명·정관·사업 목적·설립 절차 / 외국인투자 신고 요건 확인 / 법무·회계 자문 범위 정리" },
+            { name:"② 초기 자본금 확정", type:"task", color:"#1D9E75", desc:"운영 가능 수준 자본 규모 산정 / 초기 고정비·인건비·인프라 비용 반영" },
+          ]
+        },
+        { name:"기존 서비스", type:"group", color:"#BA7517",
+          children:[
+            { name:"① AI MVP 구조 확정", type:"task", color:"#BA7517", desc:"현행 계약서 검토 (당사자·BP 수수료·해지 조건) / 분사 후 계약 당사자 정리 / 미래에셋생명 사전 고지" },
+            { name:"② 로보어드바이저 ◆", type:"fork", color:"#EF9F27", desc:"분기점: WSAIK 이관 vs MAGI KR 잔류 — 이 결정에 따라 Phase 2 실행 항목이 달라집니다",
+              children:[
+                { name:"A. WSAIK 이관", type:"task", color:"#BA7517", desc:"신규 계약 체결 필요 / AISD 역할·책임 정의" },
+                { name:"B. MAGI KR 잔류\n⚡ 채용 파생", type:"spawn", color:"#D85A30", desc:"인수인계 범위 정리 / 담당자 지정 → 인수인계 담당 1명 채용" },
+              ]
+            },
+          ]
+        },
+        { name:"인력/HR", type:"group", color:"#D85A30",
+          children:[
+            { name:"① 인력 현황 파악", type:"task", color:"#D85A30", desc:"직원별 고용형태·연봉·퇴직금 현황 파악 / 이전 대상 vs 잔류 대상 구분" },
+            { name:"② 이전 법적 구조 검토", type:"task", color:"#D85A30", desc:"MAGI KR 퇴직 후 WSAIK 신규 입사 절차 / 개별 동의·퇴직 처리·입사 시점 확인" },
+            { name:"③ 보상·복지 방향 결정", type:"task", color:"#D85A30", desc:"현행 미래에셋 복지제도 전수 조사 / 이연 보상·성과급·퇴직연금 처리 방식 포함" },
+            { name:"④ 추가 인력 방식 ◆", type:"fork", color:"#EF9F27", desc:"분기점: 법무·HR·경영지원·컴플라이언스·회계 기능별 충원 방식 결정",
+              children:[
+                { name:"A. 자체 충원\n⚡ 채용 파생", type:"spawn", color:"#D85A30", desc:"우선 채용 포지션 확정 및 채용 일정 수립 → 기능별 1명 이상 채용" },
+                { name:"B. 외부 아웃소싱", type:"task", color:"#D85A30", desc:"외주 업체 선정 / 계약 체결" },
+                { name:"C. TSA 지원", type:"task", color:"#D85A30", desc:"MAGI KR 지원 기간·범위·비용 확정" },
+              ]
+            },
+          ]
+        },
+        { name:"자산", type:"group", color:"#378ADD",
+          children:[
+            { name:"① IT 자산 전수 조사", type:"task", color:"#378ADD", desc:"HW: 맥북·모니터·서버 목록화 / SW: 라이선스 명의·이전 가능 여부 / Cloud: AWS·도메인·이메일 명의 확인" },
+            { name:"② IT 자산 처리 방향 ◆", type:"fork", color:"#EF9F27", desc:"분기점: IT 자산 항목별 처리 방향 결정",
+              children:[
+                { name:"A. WSAIK 매입", type:"task", color:"#378ADD", desc:"현재 MAGI KR 명의 자산 구매" },
+                { name:"B. 신규 구매", type:"task", color:"#378ADD", desc:"반납 후 WSAIK 명의로 재구입" },
+                { name:"C. TSA 유지", type:"task", color:"#378ADD", desc:"과도기 동안 MAGI KR 명의 계속 사용" },
+              ]
+            },
+            { name:"③ 사무공간 방향 ◆", type:"fork", color:"#EF9F27", desc:"분기점: 독립 사무실 임차 vs MAGI KR 내 분리 사용",
+              children:[
+                { name:"A. 독립 사무실 임차\n⚡ 채용 파생", type:"spawn", color:"#D85A30", desc:"신규 임대차·인테리어 / 보안구역 요건 정리 → 사무실 셋업 담당 1명 채용" },
+                { name:"B. MAGI KR 내 분리", type:"task", color:"#378ADD", desc:"좌석·회의공간 분리 협의 / TSA 포함 처리" },
+              ]
+            },
+          ]
+        },
+        { name:"법률/규제", type:"group", color:"#E24B4A",
+          children:[
+            { name:"한국 규제 검토", type:"task", color:"#E24B4A", desc:"투자자문 해당 여부 및 리스크 확인 / 리서치·데이터 제공 구조의 법적 성격 검토" },
+          ]
+        },
+        { name:"TSA / 대외 계약", type:"group", color:"#888780",
+          children:[
+            { name:"TSA 구조·범위 확정", type:"task", color:"#888780", desc:"IT·인사·공간·관리지원 지원 항목·기간·비용 설정 / MAGI KR 명의 중 WSAIK 전환 필요 항목 리스트업" },
+          ]
+        },
+      ]
+    },
+    { name:"PHASE 2\n실행", type:"phase",
+      children:[
+        { name:"법인 설립 실행", type:"group", color:"#1D9E75",
+          children:[
+            { name:"① 등기·행정 절차 완료", type:"task", color:"#1D9E75", desc:"설립 등기·등기부등본·사업자등록·외국인투자기업 등록 / 4대보험 성립신고 / 법인 계좌 개설·자본금 납입" },
+            { name:"② 거버넌스 구성", type:"task", color:"#1D9E75", desc:"대표이사·등기이사 선임 / WS Inc → WSAIK 보고 체계 정립" },
+          ]
+        },
+        { name:"IP 이전 실행", type:"group", color:"#7F77DD",
+          children:[
+            { name:"기존 산출물 IP 이전", type:"task", color:"#7F77DD", desc:"계약 체결 및 권리 이전 완료 / 사용 허락 구조인 경우 범위·기간·대가 조건 반영" },
+          ]
+        },
+        { name:"세무/이전가격", type:"group", color:"#639922",
+          children:[
+            { name:"① 이전가격 구조 확정", type:"task", color:"#639922", desc:"WSAIK ↔ WS LLC 구조 설정 / WSAIK ↔ MAGIX 구조 설정 / 이전가격 문서화 및 세무 검토" },
+            { name:"② 세무 신고 체계 준비", type:"task", color:"#639922", desc:"법인세·부가세·원천세 신고 체계 설정" },
+          ]
+        },
+        { name:"인력 이전 실행", type:"group", color:"#D85A30",
+          children:[
+            { name:"① 퇴직 → 입사 처리", type:"task", color:"#D85A30", desc:"MAGI KR 퇴직 처리 및 WSAIK 신규 근로계약 체결 / 4대보험 피보험자 자격 이전" },
+            { name:"② 보상·복지 적용", type:"task", color:"#D85A30", desc:"직원별 연봉 확정·계약 반영 / 이연 보상·성과급·퇴직연금 이전 처리 / 그룹사 복지 종료 → 자체 복지 개시" },
+            { name:"③ 추가 채용 실행", type:"task", color:"#D85A30", desc:"분기 결정에 따른 컴플·회계·운영 등 자체 충원 포지션 및 파생 결정 채용 실행" },
+          ]
+        },
+        { name:"서비스 전환", type:"group", color:"#BA7517",
+          children:[
+            { name:"AI MVP·로보 계약 전환", type:"task", color:"#BA7517", desc:"미래에셋생명과 계약 당사자 변경 또는 신규 체결 / 로보어드바이저 Phase 1 결정 반영 / 서비스 중단 없이 전환" },
+          ]
+        },
+        { name:"운영 인프라 구축", type:"group", color:"#378ADD",
+          children:[
+            { name:"① 벤더·클라우드 이전", type:"task", color:"#378ADD", desc:"Bloomberg·Refinitiv·FactSet 계약 처리 / AWS·도메인·이메일·협업툴 신규 구성 / 소스코드 저장소 독립·MAGI KR 분리 환경 구축" },
+            { name:"② 글로벌 시스템 연계", type:"task", color:"#888780", desc:"한↔미 (WSAIK ↔ WS LLC) / 한↔인도 (WSAIK ↔ MAGIX) 데이터 전달 체계 및 책임 범위 명확화" },
+            { name:"③ 법인간 계약 체결", type:"task", color:"#888780", desc:"라이선스 계약 / 데이터 제공 계약 / 서비스 계약" },
+          ]
+        },
+      ]
+    }
+  ]
+};
+
+const container = document.getElementById('tree-container');
+const W = container.clientWidth || 900;
+const H = 720;
+
+const svg = d3.select('#tree-container').append('svg')
+  .attr('width', W).attr('height', H);
+
+const g = svg.append('g').attr('transform', `translate(${W*0.06},${H/2})`);
+
+svg.call(d3.zoom().scaleExtent([0.25, 3]).on('zoom', e => g.attr('transform', e.transform)));
+
+const treeLayout = d3.tree().nodeSize([32, 230]);
+
+let i = 0;
+const root = d3.hierarchy(data);
+root.x0 = 0; root.y0 = 0;
+
+root.children.forEach(phase => {
+  phase.children && phase.children.forEach(grp => {
+    if(grp.children){ grp._children = grp.children; grp.children = null; }
+  });
+});
+
+function nodeColor(d){
+  const t = d.data.type;
+  if(t==='root') return '#444441';
+  if(t==='phase') return '#5F5E5A';
+  if(t==='fork') return '#EF9F27';
+  if(t==='spawn') return '#D85A30';
+  return d.data.color || '#888780';
+}
+
+function nodeFill(d){
+  const t = d.data.type;
+  if(t==='root') return '#F1EFE8';
+  if(t==='phase') return '#E8E6DC';
+  if(t==='fork') return '#FFF8EC';
+  if(t==='spawn') return '#FFF0EB';
+  const map = {
+    '#7F77DD':'#EEEDFE','#1D9E75':'#E1F5EE','#BA7517':'#FAEEDA',
+    '#D85A30':'#FAECE7','#378ADD':'#E6F1FB','#E24B4A':'#FCEBEB',
+    '#639922':'#EAF3DE','#888780':'#F1EFE8','#EF9F27':'#FFF8EC'
+  };
+  return map[d.data.color] || '#F5F4F0';
+}
+
+function nodeW(d){
+  const t = d.data.type;
+  if(t==='root') return 140;
+  if(t==='phase') return 120;
+  if(t==='group') return 110;
+  return 160;
+}
+
+function update(source){
+  treeLayout(root);
+  const nodes = root.descendants();
+  const links = root.links();
+
+  const node = g.selectAll('g.node').data(nodes, d => d.id || (d.id = ++i));
+
+  const nodeEnter = node.enter().append('g').attr('class','node')
+    .attr('transform', () => `translate(${source.y0},${source.x0})`)
+    .style('cursor', d => d.children||d._children ? 'pointer':'default')
+    .on('click', (event, d) => {
+      if(d.children){ d._children=d.children; d.children=null; }
+      else { d.children=d._children; d._children=null; }
+      update(d);
+    })
+    .on('mouseover', (event, d) => {
+      if(!d.data.desc) return;
+      const tip = document.getElementById('tip');
+      tip.innerHTML = `<strong style="font-size:11px;display:block;margin-bottom:3px;">${d.data.name.replace(/\n/g,' ')}</strong>${d.data.desc}`;
+      tip.style.opacity = '1';
+    })
+    .on('mousemove', (event) => {
+      const tip = document.getElementById('tip');
+      let x = event.clientX + 14;
+      let y = event.clientY - 10;
+      if(x + 260 > window.innerWidth) x = event.clientX - 270;
+      tip.style.left = x+'px';
+      tip.style.top = y+'px';
+    })
+    .on('mouseout', () => { document.getElementById('tip').style.opacity='0'; });
+
+  const w = d => nodeW(d);
+
+  nodeEnter.append('rect')
+    .attr('rx', 6).attr('ry', 6)
+    .attr('x', 0)
+    .attr('y', d => d.data.name.split('\n').length > 1 ? -20 : -14)
+    .attr('width', w)
+    .attr('height', d => d.data.name.split('\n').length > 1 ? 33 : 22)
+    .attr('fill', d => nodeFill(d))
+    .attr('stroke', d => nodeColor(d))
+    .attr('stroke-width', d => d.data.type==='fork'||d.data.type==='spawn' ? 1.5 : 0.8);
+
+  nodeEnter.each(function(d){
+    const sel = d3.select(this);
+    const lines = d.data.name.split('\n');
+    const fs = d.data.type==='root'?12 : d.data.type==='phase'?11 : 10;
+    const fw = d.data.type==='root'||d.data.type==='phase'||d.data.type==='group'?'500':'400';
+    if(lines.length===1){
+      sel.append('text').attr('x',8).attr('y',4)
+        .attr('font-size',fs).attr('font-weight',fw)
+        .attr('fill', nodeColor(d)).text(d.data.name);
+    } else {
+      lines.forEach((line,li) => {
+        sel.append('text').attr('x',8).attr('y', li===0 ? -5 : 9)
+          .attr('font-size',10)
+          .attr('font-weight', li===0?'500':'400')
+          .attr('fill', li===1&&d.data.type==='spawn'?'#D85A30': nodeColor(d))
+          .text(line);
+      });
+    }
+  });
+
+  nodeEnter.append('circle').attr('class','ind')
+    .attr('r',4)
+    .attr('cx', w)
+    .attr('cy',0)
+    .attr('fill', d => d._children ? nodeColor(d):'none')
+    .attr('stroke', d => d._children||d.children ? nodeColor(d):'none')
+    .attr('stroke-width',1);
+
+  const nodeUpdate = nodeEnter.merge(node);
+  nodeUpdate.transition().duration(400)
+    .attr('transform', d => `translate(${d.y},${d.x})`);
+  nodeUpdate.select('circle.ind')
+    .attr('fill', d => d._children ? nodeColor(d):'none')
+    .attr('stroke', d => d._children||d.children ? nodeColor(d):'none');
+
+  node.exit().transition().duration(300)
+    .attr('transform', () => `translate(${source.y},${source.x})`).remove();
+
+  const link = g.selectAll('path.link').data(links, d => d.target.id);
+
+  link.enter().insert('path','g').attr('class','link')
+    .attr('fill','none')
+    .attr('stroke', d => nodeColor(d.target))
+    .attr('stroke-width', d => {
+      const t=d.target.data.type;
+      return t==='group'?1.5:t==='task'||t==='fork'||t==='spawn'?1:0.8;
+    })
+    .attr('opacity',0.5)
+    .attr('d', () => {
+      const o={x:source.x0,y:source.y0};
+      return `M${o.y},${o.x}C${o.y+80},${o.x} ${o.y+80},${o.x} ${o.y},${o.x}`;
+    })
+    .merge(link).transition().duration(400)
+    .attr('d', d => {
+      const s=d.source, t=d.target;
+      const sw=nodeW(s);
+      return `M${s.y+sw},${s.x}C${(s.y+sw+t.y)/2},${s.x} ${(s.y+sw+t.y)/2},${t.x} ${t.y},${t.x}`;
+    });
+
+  link.exit().transition().duration(300)
+    .attr('d', () => {
+      const o={x:source.x,y:source.y};
+      return `M${o.y},${o.x}C${o.y+80},${o.x} ${o.y+80},${o.x} ${o.y},${o.x}`;
+    }).remove();
+
+  nodes.forEach(d => { d.x0=d.x; d.y0=d.y; });
+}
+
+update(root);
+
+window.addEventListener('resize', () => {
+  const w = container.clientWidth;
+  svg.attr('width', w);
+});
+</script>
+</body>
+</html>
